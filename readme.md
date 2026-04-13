@@ -15,22 +15,22 @@ This extension was created to restore C# IntelliSense in Razor files in VS Code 
 
 What is included:
 
-- a reusable `app.csproj` helper for 2sxc apps
-- automatic platform resolution for DNN and Oqtane
-- DNN-specific legacy Razor design-time support
-- Oqtane support for both release and source-code layouts
-- a validator script to verify that the helper still evaluates and compiles correctly in design-time mode
+* a reusable `app.csproj` helper for 2sxc apps
+* automatic platform resolution for DNN and Oqtane
+* DNN-specific legacy Razor design-time support
+* Oqtane support for both release and source-code layouts
+* a validator script to verify that the helper still evaluates and compiles correctly in design-time mode
 
 Supported scenarios:
 
-- DNN 9
-- DNN 10
-- Oqtane 10 release
-- Oqtane 10 source
+* DNN 9
+* DNN 10
+* Oqtane 10 release
+* Oqtane 10 source
 
 Recommended minimum:
 
-- 2sxc `21.05.00`
+* 2sxc `21.05.00`
 
 Quick install:
 
@@ -41,8 +41,8 @@ Quick install:
 <Import Project="extensions\dotnet-project\all-in-one.import.csproj" />
 ```
 
-3. open the app folder in VS Code
-4. run:
+1. open the app folder in VS Code
+2. run:
 
 ```powershell
 pwsh .\tests\validate-helper.ps1
@@ -50,16 +50,16 @@ pwsh .\tests\validate-helper.ps1
 
 Further reading:
 
-- 2sxc VS Code Guide: <https://docs.2sxc.org/guides/vscode/index.html>
-- 2sxc App Extensions Technical Docs: <https://docs.2sxc.org/extensions/app-extensions/technical/index.html>
+* 2sxc VS Code Guide: <https://docs.2sxc.org/guides/vscode/index.html>
+* 2sxc App Extensions Technical Docs: <https://docs.2sxc.org/extensions/app-extensions/technical/index.html>
 
 ## Current Build Layout
 
 The helper is now intentionally flat and explicit:
 
-- `app.csproj` imports `extensions/dotnet-project/all-in-one.import.csproj`
-- `all-in-one.import.csproj` is the composition root
-- the composition root imports only a small number of topic files, then dispatches into the DNN or Oqtane branch based on `CmsType`
+* `app.csproj` imports `extensions/dotnet-project/all-in-one.import.csproj`
+* `all-in-one.import.csproj` is the composition root
+* the composition root imports only a small number of topic files, then dispatches into the DNN or Oqtane branch based on `CmsType`
 
 Current import order in `all-in-one.import.csproj`:
 
@@ -78,75 +78,75 @@ Current import order in `all-in-one.import.csproj`:
 
 The current layout uses 3 kinds of props files:
 
-- `shared/*`
+* `shared/*`
   Common project shape, environment detection and `CmsType` resolution, shared references, and edition filtering
-- `dnn/*` and `oqtane/*`
+* `dnn/*` and `oqtane/*`
   Platform-specific detection, properties, and references
-- `dnn-intellisense/*`
+* `dnn-intellisense/*`
   DNN-only Razor design-time support for VS Code IntelliSense
 
 ## Current Responsibilities
 
-- `parts/shared/namespace-and-output-type.props`
-  - sets `RootNamespace=AppCode`
-  - sets `OutputType=Library`
-- `parts/shared/build.props`
-  - keeps `DESIGN_TIME_BUILD` defined for the helper project
-  - centralizes warning suppressions used by the helper
-- `parts/shared/detect-cms.props`
-  - defaults `CmsType` to `auto`
-  - normalizes `CmsType` to lowercase
-  - imports `parts/dnn/detect.props` and `parts/oqtane/detect.props`
-  - switches `CmsType` from `auto` to `dnn` or `oqtane` when only one host is detected
-  - validates invalid or ambiguous host resolution before build
-- `parts/dnn/detect.props`
-  - defaults `DnnMainDll` to `DotNetNuke.dll`
-  - resolves `DnnBinPath` for both standard and edition-based layouts
-  - sets `DnnDetected=true` when the marker DLL exists
-- `parts/dnn/properties.props`
-  - defaults `DnnTargetFramework=net48`
-  - defaults `DnnLangVersion=8.0`
-  - applies `TargetFramework`, `LangVersion`, and `PathBin` for the DNN branch
-- `parts/dnn/import-dlls.props`
-  - adds DNN and classic ASP.NET references
-  - adds legacy Razor DLL references for DNN
-  - keeps the ASP.NET Core 2.2 package workaround used for editor support
-- `parts/oqtane/detect.props`
-  - defaults `OqtaneMainDll` to `Oqtane.Server.dll`
-  - defaults `OqtaneTargetFramework=net10.0`
-  - resolves production and dev/source paths for standard and edition-based layouts
-  - sets `OqtaneIsProd`, `OqtaneIsDev`, and `OqtaneDetected`
-- `parts/oqtane/properties.props`
-  - defaults `OqtaneLangVersion=latest`
-  - applies `TargetFramework` and `LangVersion` for Oqtane
-  - sets `PathBin` to prod first, then falls back to dev/source
-- `parts/oqtane/import-dlls.props`
-  - imports `Oqtane.*.dll` from the resolved `PathBin`
-- `parts/shared/import-dlls.props`
-  - imports shared references such as `ToSic.*`, `Connect.Koi`, `CsvHelper`, `System.Text.Json`, and `System.Memory`
-  - imports `Dependencies\*.dll` from the app
-- `parts/shared/ignore-editions.props`
-  - defaults `IgnoredEditionDirs` to `live;bs3;bs4`
-  - normalizes and expands the semicolon-separated list
-  - removes ignored items early
-  - removes them again before `CoreCompile` because SDK inference can re-add them
-- `parts/dnn-intellisense/all.props`
-  - aggregates the DNN-only design-time helper files
-- `parts/dnn-intellisense/razor-tool-paths.props`
-  - resolves the Razor SDK folders from `MSBuildSDKsPath`
-- `parts/dnn-intellisense/razor-analyzers.props`
-  - resolves `RazorAnalyzerPath`
-  - registers the Razor analyzer
-- `parts/dnn-intellisense/razor-tooling.props`
-  - resolves and adds the helper assemblies needed for legacy DNN Razor IntelliSense
-- `parts/dnn-intellisense/include-cshtml.props`
-  - includes `**\*.cshtml` as `AdditionalFiles`
-  - preserves `TargetPath` for the Razor design-time pipeline
-- `tests/validate-helper.ps1`
-  - runs the property evaluation check
-  - runs the design-time compile check
-  - defaults to the local app `app.csproj`
-  - accepts `-Project` to validate a different `app.csproj`
+* `parts/shared/namespace-and-output-type.props`
+  * sets `RootNamespace=AppCode`
+  * sets `OutputType=Library`
+* `parts/shared/build.props`
+  * keeps `DESIGN_TIME_BUILD` defined for the helper project
+  * centralizes warning suppressions used by the helper
+* `parts/shared/detect-cms.props`
+  * defaults `CmsType` to `auto`
+  * normalizes `CmsType` to lowercase
+  * imports `parts/dnn/detect.props` and `parts/oqtane/detect.props`
+  * switches `CmsType` from `auto` to `dnn` or `oqtane` when only one host is detected
+  * validates invalid or ambiguous host resolution before build
+* `parts/dnn/detect.props`
+  * defaults `DnnMainDll` to `DotNetNuke.dll`
+  * resolves `DnnBinPath` for both standard and edition-based layouts
+  * sets `DnnDetected=true` when the marker DLL exists
+* `parts/dnn/properties.props`
+  * defaults `DnnTargetFramework=net48`
+  * defaults `DnnLangVersion=8.0`
+  * applies `TargetFramework`, `LangVersion`, and `PathBin` for the DNN branch
+* `parts/dnn/import-dlls.props`
+  * adds DNN and classic ASP.NET references
+  * adds legacy Razor DLL references for DNN
+  * keeps the ASP.NET Core 2.2 package workaround used for editor support
+* `parts/oqtane/detect.props`
+  * defaults `OqtaneMainDll` to `Oqtane.Server.dll`
+  * defaults `OqtaneTargetFramework=net10.0`
+  * resolves production and dev/source paths for standard and edition-based layouts
+  * sets `OqtaneIsProd`, `OqtaneIsDev`, and `OqtaneDetected`
+* `parts/oqtane/properties.props`
+  * defaults `OqtaneLangVersion=latest`
+  * applies `TargetFramework` and `LangVersion` for Oqtane
+  * sets `PathBin` to prod first, then falls back to dev/source
+* `parts/oqtane/import-dlls.props`
+  * imports `Oqtane.*.dll` from the resolved `PathBin`
+* `parts/shared/import-dlls.props`
+  * imports shared references such as `ToSic.*`, `Connect.Koi`, `CsvHelper`, `System.Text.Json`, and `System.Memory`
+  * imports `Dependencies\*.dll` from the app
+* `parts/shared/ignore-editions.props`
+  * defaults `IgnoredEditionDirs` to `live;bs3;bs4`
+  * normalizes and expands the semicolon-separated list
+  * removes ignored items early
+  * removes them again before `CoreCompile` because SDK inference can re-add them
+* `parts/dnn-intellisense/all.props`
+  * aggregates the DNN-only design-time helper files
+* `parts/dnn-intellisense/razor-tool-paths.props`
+  * resolves the Razor SDK folders from `MSBuildSDKsPath`
+* `parts/dnn-intellisense/razor-analyzers.props`
+  * resolves `RazorAnalyzerPath`
+  * registers the Razor analyzer
+* `parts/dnn-intellisense/razor-tooling.props`
+  * resolves and adds the helper assemblies needed for legacy DNN Razor IntelliSense
+* `parts/dnn-intellisense/include-cshtml.props`
+  * includes `**\*.cshtml` as `AdditionalFiles`
+  * preserves `TargetPath` for the Razor design-time pipeline
+* `tests/validate-helper.ps1`
+  * runs the property evaluation check
+  * runs the design-time compile check
+  * defaults to the local app `app.csproj`
+  * accepts `-Project` to validate a different `app.csproj`
 
 ## Validation
 
@@ -162,8 +162,8 @@ The script is a thin wrapper around two `dotnet msbuild` checks:
 
 Requirements:
 
-- `pwsh`
-- `dotnet`
+* `pwsh`
+* `dotnet`
 
 Common usage:
 
@@ -327,3 +327,9 @@ flowchart LR
     DT --> AC[include cshtml as AdditionalFiles]
     DT --> HR[add DNN Razor helper refs]
 ```
+
+## History
+
+### 2026-04-13 @iJungleboy
+
+1. Minor replace tabs in .sln file with spaces to fix formatting in VS Code.
