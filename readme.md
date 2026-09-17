@@ -330,6 +330,10 @@ flowchart LR
 
 ## History
 
+### 2026-09-17 @iJungleboy
+
+1. Replaced "AppCode" with "" in the namespace-and-output-type.props since it calculates from root, and there the first folder is "AppCode". This will reduce VS-Code warnings.
+
 ### 2026-04-13 @iJungleboy
 
 1. Minor replace tabs in .sln file with spaces to fix formatting in VS Code.

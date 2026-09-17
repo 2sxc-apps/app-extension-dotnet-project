@@ -9,8 +9,10 @@
   "linkDocs": "https://go.2sxc.org/ext-csproj",
   "linkSource": "https://github.com/2sxc-apps/app-extension-dotnet-project",
   "linkDemo": "https://go.2sxc.org/vscode",
-  "version": "01.00.01",
-  "releases": [],
+  "version": "01.00.02",
+  "releases": [
+    "4eb43e3c-5666-4553-9add-af55991b986e"
+  ],
   "isInstalled": false,
   "editionsSupported": true,
   "sxcSupported": false,
