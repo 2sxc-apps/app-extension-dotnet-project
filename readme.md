@@ -333,6 +333,8 @@ flowchart LR
 ### 2026-09-17 @iJungleboy
 
 1. Replaced "AppCode" with "" in the namespace-and-output-type.props since it calculates from root, and there the first folder is "AppCode". This will reduce VS-Code warnings.
+1. Added detailed explanations / docs in the files
+1. Bumped version to 01.00.02
 
 ### 2026-04-13 @iJungleboy
 
