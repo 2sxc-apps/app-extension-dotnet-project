@@ -1,0 +1,8 @@
+{
+  "default": true,
+  "MD012": false,
+  "MD013": {
+    "line_length": 100
+  },
+  "MD033": false
+}

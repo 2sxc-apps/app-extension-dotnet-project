@@ -1,17 +1,20 @@
 # App Extension: Dotnet Project
 
-<img src="app-icon.png" width="250px" align="right">
+<img src="app-icon.png" width="250px" align="right" alt="logo">
 
 This is the app to develop the extension `dotnet-project`.
 
-It exists to make app-level `app.csproj` files much easier to set up for IntelliSense and related editor support in VS Code.
+It exists to make app-level `app.csproj` files much easier to set up
+for IntelliSense and related editor support in VS Code.
 
 * Check out the extensions docs on <https://go.2sxc.org/ext-csproj>
 * Find out more on <https://github.com/2sxc-apps/app-extension-dotnet-project>
 
 ## Release Note
 
-This extension was created to restore C# IntelliSense in Razor files in VS Code for legacy DNN `net48` 2sxc apps, after newer C# tooling stopped behaving like the older working version `2.63.52`.
+This extension was created to restore C# IntelliSense in Razor files in VS Code
+for legacy DNN `net48` 2sxc apps,
+after newer C# tooling stopped behaving like the older working version `2.63.52`.
 
 What is included:
 
@@ -19,7 +22,8 @@ What is included:
 * automatic platform resolution for DNN and Oqtane
 * DNN-specific legacy Razor design-time support
 * Oqtane support for both release and source-code layouts
-* a validator script to verify that the helper still evaluates and compiles correctly in design-time mode
+* a validator script to verify that the helper still evaluates and compiles correctly
+  in design-time mode
 
 Supported scenarios:
 
@@ -34,7 +38,8 @@ Recommended minimum:
 
 Quick install:
 
-1. [install](https://go.2sxc.org/app-ext-install) the `dotnet-project` App Extension into the target app
+1. [install](https://go.2sxc.org/app-ext-install) the `dotnet-project` App Extension
+   into the target app
 2. add this import to the app-root `app.csproj`:
 
 ```xml
@@ -59,7 +64,8 @@ The helper is now intentionally flat and explicit:
 
 * `app.csproj` imports `extensions/dotnet-project/all-in-one.import.csproj`
 * `all-in-one.import.csproj` is the composition root
-* the composition root imports only a small number of topic files, then dispatches into the DNN or Oqtane branch based on `CmsType`
+* the composition root imports only a small number of topic files,
+  then dispatches into the DNN or Oqtane branch based on `CmsType`
 
 Current import order in `all-in-one.import.csproj`:
 
@@ -79,7 +85,8 @@ Current import order in `all-in-one.import.csproj`:
 The current layout uses 3 kinds of props files:
 
 * `shared/*`
-  Common project shape, environment detection and `CmsType` resolution, shared references, and edition filtering
+  Common project shape, environment detection and `CmsType` resolution, shared references,
+  and edition filtering
 * `dnn/*` and `oqtane/*`
   Platform-specific detection, properties, and references
 * `dnn-intellisense/*`
@@ -123,7 +130,7 @@ The current layout uses 3 kinds of props files:
 * `parts/oqtane/import-dlls.props`
   * imports `Oqtane.*.dll` from the resolved `PathBin`
 * `parts/shared/import-dlls.props`
-  * imports shared references such as `ToSic.*`, `Connect.Koi`, `CsvHelper`, `System.Text.Json`, and `System.Memory`
+  * imports shared references such as `ToSic.*`, `Connect.Koi`, `CsvHelper`, `System.Text.Json`, `System.Memory`
   * imports `Dependencies\*.dll` from the app
 * `parts/shared/ignore-editions.props`
   * defaults `IgnoredEditionDirs` to `live;bs3;bs4`
@@ -158,7 +165,8 @@ The script is a thin wrapper around two `dotnet msbuild` checks:
    Verifies that the helper resolves the expected core values:
    `CmsType`, `TargetFramework`, and `PathBin`.
 2. `Design-time compile`
-   Runs `Compile` with `DesignTimeBuild=true`, `BuildingInsideVisualStudio=true`, and `SkipCompilerExecution=true` to verify the IntelliSense pipeline still evaluates correctly.
+   Runs `Compile` with `DesignTimeBuild=true`, `BuildingInsideVisualStudio=true`,
+   and `SkipCompilerExecution=true` to verify the IntelliSense pipeline still evaluates correctly.
 
 Requirements:
 
@@ -186,8 +194,8 @@ What the script does:
 
 ### 1. Import flow
 
-<!-- Note: on line "direction TB" it should be "direction TD" but there's a bug in Mermaid 11.12 (docfx) which fails
-  there is a fix, but we must wait till docfx uses mermaid 11.13+ to update - see
+<!-- Note: on line "direction TB" it should be "direction TD" but there's a bug in Mermaid 11.12
+  (docfx) which fails. There is a fix, but we must wait till docfx uses mermaid 11.13+ to update - see
   - https://github.com/mermaid-js/mermaid/releases
   - https://github.com/mermaid-js/mermaid/pull/6989/changes
 -->
@@ -264,14 +272,17 @@ This is the flow of code:
 
 1. Set `CmsType=auto` if not previously set.
 1. Normalize to lowercase - so it should only be `auto`, `dnn`, or `oqtane` at this point.
-1. Run the platform-specific detection logic, which looks for the marker DLL in the expected paths for each platform, and sets `DnnDetected` or `OqtaneDetected` accordingly.
+1. Run the platform-specific detection logic, which looks for the marker DLL in the expected paths
+   for each platform, and sets `DnnDetected` or `OqtaneDetected` accordingly.
 1. If `CmsType` is still `auto`, switch it to `dnn` or `oqtane` if only one of them was detected.
 1. If `CmsType` is not `dnn` or `oqtane`, throw an error because the host cannot be resolved.
 
 As an output, it will have a final:
 
-1. `CmsType` value of either `dnn` or `oqtane` that can be used for conditional imports and properties later on.
-1. `PathBin` value pointing to the correct `bin` folder of the host, which is needed for reference imports later on.
+1. `CmsType` value of either `dnn` or `oqtane` that can be used
+   for conditional imports and properties later on.
+1. `PathBin` value pointing to the correct `bin` folder of the host,
+   which is needed for reference imports later on.
 
 ```mermaid
 flowchart TD
@@ -328,13 +339,43 @@ flowchart LR
     DT --> HR[add DNN Razor helper refs]
 ```
 
+## Internal Conventions
+
+These conventions should help us better maintain the code.
+
+### Naming Conventions Files and Folders
+
+1. Use leading numbers for folder names to indicate their order.
+1. If there are differences between Dnn and Oqtane, place them into sub folders.
+1. Use kebab-case and lowercase for all folder names and file names.
+
+### Naming Conventions Properties and Targets
+
+1. Use PascalCase for all property names in the `.props` files.
+1. Prefix DNN-specific properties with `Dnn` and Oqtane-specific properties with `Oqtane`.
+1. Use descriptive names for all items and targets to clearly indicate their purpose.
+1. Since all properties are always global, make local ones explicit
+   by prefixing them with `_` and using camelCase to indicate their scope (for example `_utilsFile`).
+
+### Documentation Conventions
+
+1. Use XML comments for all public properties and targets in the `.props` files.
+1. Include a summary on top using a `<!-- *** Main Purpose *** -->` comment block.
+1. Number the blocks of documentation for easier readability.
+1. Keep the documentation up-to-date with any changes in the code.
+
+
 ## History
 
 ### 2026-09-17 @iJungleboy
 
-1. Replaced "AppCode" with "" in the namespace-and-output-type.props since it calculates from root, and there the first folder is "AppCode". This will reduce VS-Code warnings.
+1. Replaced "AppCode" with "" in the namespace-and-output-type.props since it calculates from root,
+   and there the first folder is "AppCode". This will reduce VS-Code warnings.
 1. Added detailed explanations / docs in the files
 1. Bumped version to 01.00.02
+1. Added license file to the extension
+1. Document conventions in this `readme.md`
+1. Improve markdown linting
 
 ### 2026-04-13 @iJungleboy
 
