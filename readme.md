@@ -367,6 +367,10 @@ These conventions should help us better maintain the code.
 
 ## History
 
+### 2026-12-12 @iJungleboy
+
+1. Renamed template files to be called `.template` as the latest C# SDK gets confused if it finds multiple files.
+
 ### 2026-09-17 @iJungleboy
 
 1. Replaced "AppCode" with "" in the namespace-and-output-type.props since it calculates from root,
